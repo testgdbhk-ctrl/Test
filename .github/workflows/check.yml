@@ -2,15 +2,14 @@ name: Check Source Status
 
 on:
   schedule:
-    - cron: '0 */6 * * *' # Runs every 6 hours
-  workflow_dispatch:      # Allows you to click a button to run it manually
-
-permissions:
-  contents: write
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
 
 jobs:
-  build:
+  update-gist:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -23,15 +22,10 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Run Monitor Script
-        run: python monitor.py
-
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir:./
-          publish_branch: gh-pages
-          keep_files: true
-          # Only publish the index.html we generated
-          include_files: index.html
+      - name: Update Gist
+        env:
+          GH_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST_ID: "PASTE_YOUR_GIST_ID_HERE"
+        run: |
+          python monitor.py > status.md
+          gh gist edit $GIST_ID status.md
